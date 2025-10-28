@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { ref, get } from 'firebase/database';
-import { auth, database } from '@/lib/firebase';
+import { auth } from '@/lib/firebase';
+import teamsData from '@/data/teams.json';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -34,41 +34,68 @@ const LoginPage = () => {
         return;
       }
 
-      // First, search for team by team name in the database
-      const teamsRef = ref(database, 'teams');
-      const teamsSnapshot = await get(teamsRef);
-      const teamsData = teamsSnapshot.val();
-      
-      let teamNumber = null;
-      let teamData = null;
-      
-      // Find the team by team name
-      for (const [number, team] of Object.entries(teamsData || {})) {
-        if (team.teamName.toLowerCase() === username.toLowerCase()) {
-          teamNumber = number;
-          teamData = team;
-          break;
+      // Determine email: accept either direct email input or team name mapped from bundled CSV data
+      let email = '';
+      let foundTeam: { teamNumber: string; teamName: string } | null = null;
+
+      if (username.includes('@')) {
+        email = username.trim().toLowerCase();
+      } else {
+        const normalize = (s: string) => s.replace(/\s+/g, '').toLowerCase();
+        const key = normalize(username);
+        const teamEntry = (teamsData as any)[key];
+        if (!teamEntry) {
+          toast.error('Team not found. Please enter your team email or exact team name as in the CSV.');
+          setLoading(false);
+          return;
         }
+        email = teamEntry.email;
+        foundTeam = { teamNumber: teamEntry.teamNumber, teamName: teamEntry.teamName };
       }
 
-      if (!teamNumber) {
-        toast.error('Team not found. Please enter your exact team name as registered.');
-        setLoading(false);
+      console.log('Attempting login with email:', email);
+
+      try {
+        const userCredential = await signInWithEmailAndPassword(auth, email, password);
+        console.log('Login successful (Firebase):', userCredential.user.email);
+
+        localStorage.setItem('userRole', 'team');
+        if (foundTeam) {
+          localStorage.setItem('teamName', foundTeam.teamName);
+          localStorage.setItem('teamNumber', foundTeam.teamNumber);
+          toast.success(`Welcome, ${foundTeam.teamName}!`);
+        } else {
+          // If email was used directly, try to find matching team in bundled data
+          const byEmail = Object.values(teamsData as any).find((t: any) => t.email === email);
+          if (byEmail) {
+            localStorage.setItem('teamName', (byEmail as any).teamName);
+            localStorage.setItem('teamNumber', (byEmail as any).teamNumber);
+            toast.success(`Welcome, ${(byEmail as any).teamName}!`);
+          } else {
+            localStorage.setItem('teamName', email);
+            toast.success(`Welcome, ${email}!`);
+          }
+        }
+        navigate('/participant');
         return;
+      } catch (fbErr: any) {
+        console.warn('Firebase login failed, attempting local fallback:', fbErr?.code || fbErr);
+
+        // Fallback: validate against bundled teams.json
+        const byEmail = Object.values(teamsData as any).find((t: any) => t.email === email);
+        if (byEmail && (byEmail as any).password === password) {
+          // Local auth success
+          localStorage.setItem('userRole', 'team');
+          localStorage.setItem('teamName', (byEmail as any).teamName);
+          localStorage.setItem('teamNumber', (byEmail as any).teamNumber);
+          toast.success(`Welcome (local): ${(byEmail as any).teamName}!`);
+          navigate('/participant');
+          return;
+        }
+
+        // If fallback failed, rethrow to be handled by outer catch
+        throw fbErr;
       }
-
-      // Try team login with Firebase using team number
-      const email = `${teamNumber.toLowerCase().replace(/\s+/g, '')}@hackare.team`;
-      console.log('Attempting login with:', { email }); // Debug log
-
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      console.log('Login successful:', userCredential.user.email); // Debug log
-
-      localStorage.setItem('userRole', 'team');
-      localStorage.setItem('teamName', teamData.teamName);
-      localStorage.setItem('teamNumber', teamNumber);
-      toast.success(`Welcome, ${teamData.teamName}!`);
-      navigate('/participant');
     } catch (error: any) {
       console.error('Detailed login error:', error);
       if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
@@ -99,11 +126,11 @@ const LoginPage = () => {
 
           <form onSubmit={handleLogin} className="space-y-6">
             <div className="space-y-2">
-              <Label htmlFor="username">Team Name</Label>
+              <Label htmlFor="username">Email or Team Name</Label>
               <Input
                 id="username"
                 type="text"
-                placeholder="Enter your team name"
+                placeholder="Enter your team email or team name (as in CSV)"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required
