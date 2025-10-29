@@ -130,7 +130,7 @@ const LoginPage = () => {
               <Input
                 id="username"
                 type="text"
-                placeholder="Enter your team email or team name (as in CSV)"
+                placeholder="Enter your team email or team name "
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 required

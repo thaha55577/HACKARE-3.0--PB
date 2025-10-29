@@ -37,17 +37,15 @@ const ParticipantDashboard = () => {
   useEffect(() => {
     const userRole = localStorage.getItem('userRole');
     const storedTeamName = localStorage.getItem('teamName');
-    
     if (userRole !== 'team' || !storedTeamName) {
       navigate('/login');
       return;
     }
-
     setTeamName(storedTeamName);
 
-    // Get team number from database
-    const teamsRef = ref(database, 'teams');
-    onValue(teamsRef, (snapshot) => {
+    // Get team number and selected problem from database
+    const teamRef = ref(database, `teams`);
+    onValue(teamRef, (snapshot) => {
       const data = snapshot.val();
       if (data) {
         const team = Object.values(data).find(
@@ -55,8 +53,17 @@ const ParticipantDashboard = () => {
         ) as any;
         if (team) {
           setTeamNumber(team.teamNumber);
-          setSelectedProblem(team.selectedProblem || null);
+          // Always set selectedProblem from DB, even after re-login
+          if (team.selectedProblem) {
+            setSelectedProblem(team.selectedProblem);
+          } else {
+            setSelectedProblem(null);
+          }
+        } else {
+          setSelectedProblem(null);
         }
+      } else {
+        setSelectedProblem(null);
       }
     });
 
@@ -72,8 +79,10 @@ const ParticipantDashboard = () => {
   }, [navigate]);
 
   const handleSelectProblem = (problemId: string) => {
-    if (selectedProblem) {
-      toast.error('You have already selected a problem');
+    // Check if this team is in selectedBy for any problem
+    const alreadySelected = problems.some(p => Array.isArray(p.selectedBy) && p.selectedBy.includes(teamName));
+    if (selectedProblem || alreadySelected) {
+      toast.error('You have already selected a problem. You cannot change your selection.');
       return;
     }
     setPendingProblemId(problemId);
@@ -132,7 +141,7 @@ const ParticipantDashboard = () => {
         return team;
       });
 
-      setSelectedProblem(pendingProblemId);
+  // Do NOT setSelectedProblem here; let the DB listener update it after transaction
       toast.success('Problem selected successfully!');
       setConfirmDialogOpen(false);
       setPendingProblemId(null);
@@ -183,6 +192,7 @@ const ParticipantDashboard = () => {
                 <p className="text-muted-foreground leading-relaxed">
                   {problems.find((p) => p.id === selectedProblem)?.description}
                 </p>
+                <p className="text-xs text-primary mt-2">You cannot change your selection. You may re-confirm your choice.</p>
               </div>
             </CardContent>
           </Card>

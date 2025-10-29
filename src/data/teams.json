@@ -34,7 +34,7 @@
   "theepic": { "teamNumber": "33", "teamName": "The Epic", "email": "theepic@hackare.team", "password": "Hackare@33" },
   "404error": { "teamNumber": "34", "teamName": "404 ERROR", "email": "404error@hackare.team", "password": "Hackare@34" },
   "algoavengers": { "teamNumber": "35", "teamName": "ALGO AVENGERS", "email": "algoavengers@hackare.team", "password": "Hackare@35" },
-  "team36": { "teamNumber": "36", "teamName": "team36", "email": "team36@hackare.team", "password": "Hackare@36" },
+  "coffeeandcode": { "teamNumber": "36", "teamName": "Coffee & Code", "email": "coffeeandcode@hackare.team", "password": "Hackare@36" },
   "team37": { "teamNumber": "37", "teamName": "team37", "email": "team37@hackare.team", "password": "Hackare@37" },
   "team38": { "teamNumber": "38", "teamName": "team38", "email": "team38@hackare.team", "password": "Hackare@38" },
   "team39": { "teamNumber": "39", "teamName": "team39", "email": "team39@hackare.team", "password": "Hackare@39" },
@@ -63,5 +63,5 @@
   "team62": { "teamNumber": "62", "teamName": "team62", "email": "team62@hackare.team", "password": "Hackare@62" },
   "team63": { "teamNumber": "63", "teamName": "team63", "email": "team63@hackare.team", "password": "Hackare@63" },
   "team64": { "teamNumber": "64", "teamName": "team64", "email": "team64@hackare.team", "password": "Hackare@64" },
-  "team65": { "teamNumber": "65", "teamName": "team65", "email": "team65@hackare.team", "password": "Hackare@65" }
+  "techbesters": { "teamNumber": "65", "teamName": "tech besters", "email": "techbesters@hackare.team", "password": "Hackare@65" }
 }

@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import localTeams from '@/data/teams.json';
 import { toast } from 'sonner';
 import Papa from 'papaparse';
 import jsPDF from 'jspdf';
@@ -280,6 +281,7 @@ const AdminDashboard = () => {
           <TabsList className="glass-card">
             <TabsTrigger value="upload">Upload Data</TabsTrigger>
             <TabsTrigger value="view">View Teams</TabsTrigger>
+            <TabsTrigger value="credentials">Credentials</TabsTrigger>
             <TabsTrigger value="problems">Problems Statements</TabsTrigger>
           </TabsList>
 
@@ -389,6 +391,75 @@ const AdminDashboard = () => {
                       ))}
                     </tbody>
                   </table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          <TabsContent value="credentials">
+            <Card className="glass-card border-glass-border">
+              <CardHeader>
+                <div className="flex justify-between items-center">
+                  <div>
+                    <CardTitle>Credentials (Local & Firebase)</CardTitle>
+                    <CardDescription>Show usernames/emails and passwords from local CSV and Realtime DB</CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="mb-4 text-sm text-yellow-500">
+                  Warning: passwords are stored in plaintext for convenience. This is insecure. Remove plaintext passwords after importing to Firebase Auth.
+                </div>
+
+                <div className="mb-6">
+                  <h3 className="font-semibold mb-2">Local (src/data/teams.json)</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b border-glass-border">
+                          <th className="text-left p-2">Key</th>
+                          <th className="text-left p-2">Team Name</th>
+                          <th className="text-left p-2">Email</th>
+                          <th className="text-left p-2">Password</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Object.entries(localTeams).map(([key, t]: any) => (
+                          <tr key={key} className="border-b border-glass-border/50">
+                            <td className="p-2">{key}</td>
+                            <td className="p-2">{t.teamName}</td>
+                            <td className="p-2">{t.email}</td>
+                            <td className="p-2">{t.password}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="font-semibold mb-2">Firebase Realtime Database (teams)</h3>
+                  <div className="overflow-x-auto">
+                    <table className="w-full">
+                      <thead>
+                        <tr className="border-b border-glass-border">
+                          <th className="text-left p-2">Team Number</th>
+                          <th className="text-left p-2">Team Name</th>
+                          <th className="text-left p-2">Email</th>
+                          <th className="text-left p-2">Password</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {teams.map((team) => (
+                          <tr key={team.teamNumber} className="border-b border-glass-border/50">
+                            <td className="p-2">{team.teamNumber}</td>
+                            <td className="p-2">{team.teamName}</td>
+                            <td className="p-2">{(team as any).email || ''}</td>
+                            <td className="p-2">{(team as any).password || ''}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               </CardContent>
             </Card>
