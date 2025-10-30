@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 210 100% 6%;
+    --foreground: 0 0% 100%;
+
+    --card: 210 80% 10%;
+    --card-foreground: 0 0% 100%;
+
+    --popover: 210 80% 10%;
+    --popover-foreground: 0 0% 100%;
+
+    --primary: 207 100% 56%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 60% 18%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 210 40% 20%;
+    --muted-foreground: 180 60% 70%;
+
+    --accent: 187 100% 50%;
+    --accent-foreground: 210 100% 6%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 210 40% 25%;
+    --input: 210 40% 25%;
+    --ring: 207 100% 56%;
+
+    --radius: 1rem;
+
+    /* Custom Hackare tokens */
+    --navy: 210 78% 20%;
+    --electric-blue: 207 100% 56%;
+    --soft-cyan: 187 100% 50%;
+    --glass-bg: 210 80% 10%;
+    --glass-border: 210 40% 30%;
+    
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(210 78% 20%), hsl(207 100% 56%));
+    --gradient-glow: linear-gradient(135deg, hsl(207 100% 56% / 0.2), hsl(187 100% 50% / 0.2));
+    
+    /* Shadows */
+    --shadow-glow: 0 0 40px hsl(207 100% 56% / 0.3);
+    --shadow-card: 0 8px 32px hsl(0 0% 0% / 0.4);
+    
+    /* Animation */
+    --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+@layer utilities {
+  .glass-card {
+    @apply bg-card/40 backdrop-blur-xl border border-glass-border shadow-card;
+  }
+  
+  .glow-text {
+    text-shadow: 0 0 20px hsl(var(--electric-blue) / 0.5);
+  }
+  
+  .animate-glow {
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes glow {
+  from {
+    box-shadow: 0 0 20px hsl(207 100% 56% / 0.3);
+  }
+  to {
+    box-shadow: 0 0 40px hsl(207 100% 56% / 0.6);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}
